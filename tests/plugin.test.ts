@@ -31,6 +31,18 @@ describe("prettier-plugin-one-line-imports", () => {
     expect(await format(input)).toBe(expected);
   });
 
+  it("omits the trailing comma when a long import is flattened", async () => {
+    const input = 'import { createUser, updateUser, deleteUser, getUserById } from "@/api/users";';
+    const result = await prettier.format(input, {
+      parser: "typescript",
+      plugins: [plugin],
+      printWidth: 40,
+      trailingComma: "all",
+    });
+
+    expect(result).toBe(input + "\n");
+  });
+
   it("should handle default imports", async () => {
     const input = `import defaultExport,
 {
