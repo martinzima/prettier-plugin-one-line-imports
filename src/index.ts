@@ -59,11 +59,7 @@ function removeLinesFromDoc(doc: Doc): Doc {
     }
 
     if (docCommand.type === 'if-break') {
-      return {
-        ...docCommand,
-        breakContents: removeLinesFromDoc(docCommand.breakContents),
-        flatContents: removeLinesFromDoc(docCommand.flatContents)
-      };
+      return removeLinesFromDoc(docCommand.flatContents ?? '');
     }
 
     if (docCommand.type === 'group' && docCommand.expandedStates) {
