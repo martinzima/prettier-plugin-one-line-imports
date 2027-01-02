@@ -16,12 +16,13 @@
   ],
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     }
   },
   "scripts": {
-    "build": "rolldown -c",
+    "build": "rolldown -c && tsc --build --force --emitDeclarationOnly",
     "test": "vitest",
     "clean": "del dist",
     "prepublishOnly": "npm run clean && npm run build"
