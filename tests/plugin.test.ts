@@ -60,6 +60,38 @@ describe("prettier-plugin-one-line-imports", () => {
     expect(result).toBe(expected + "\n");
   });
 
+  it.each([
+    ["only a line comment in braces", 'import {\n  // a,\n} from "pkg";'],
+    ["only a block comment in braces", 'import {\n  /* a */\n} from "pkg";'],
+    ["a comment before a side-effect source", 'import // why\n  "pkg";'],
+    ["a multi-line comment before the source", 'import { a } from /*\n * why\n */ "pkg";'],
+    ["a comment before an attribute", 'import a from "pkg" with {\n  // why\n  type: "json" };'],
+    ["a comment before an attribute value", 'import a from "pkg" with { type:\n  // why\n  "json" };'],
+  ])("leaves imports with %s to Prettier", async (_name, input) => {
+    const formatWithoutPlugin = (code: string) => prettier.format(code, { parser: "typescript" });
+    const expected = await formatWithoutPlugin(input);
+    const result = await format(input);
+
+    expect(result).toBe(expected);
+    expect(await format(result)).toBe(await formatWithoutPlugin(expected));
+  });
+
+  it("should flatten imports with comments only around them", async () => {
+    const input = `// before
+import {
+  createUser,
+  updateUser,
+  deleteUser,
+  getUserById,
+  getUserByEmail
+} from "@/api/users"; // after`;
+
+    const expected = `// before
+import { createUser, updateUser, deleteUser, getUserById, getUserByEmail } from "@/api/users"; // after\n`;
+
+    expect(await format(input)).toBe(expected);
+  });
+
   it("should handle default imports", async () => {
     const input = `import defaultExport,
 {

@@ -77,17 +77,19 @@ function removeLinesFromDoc(doc: Doc): Doc {
 }
 
 /**
- * Returns true if any import specifier has comments
+ * Returns true if the import has comments that flattening could break: any comments on specifiers,
+ * or comments before the source, an attribute or its value. Prettier can end the latter with a line
+ * break that must be kept, otherwise a line comment would swallow the rest of the import.
  */
-function hasCommentsInSpecifiers(node: any): boolean {
-  if (node.specifiers) {
-    for (const specifier of node.specifiers) {
-      if (specifier.comments && specifier.comments.length > 0) {
-        return true;
-      }
-    }
-  }
-  return false;
+function hasCommentsToPreserve(node: any): boolean {
+  const specifiers: any[] = node.specifiers ?? [];
+  const attributes: any[] = node.attributes ?? [];
+  const others = [node.source, ...attributes, ...attributes.map((attribute) => attribute.value)];
+
+  return (
+    specifiers.some((specifier) => specifier.comments?.length > 0) ||
+    others.some((other) => other.comments?.some((comment: any) => comment.leading))
+  );
 }
 
 const languages: SupportLanguage[] = [
@@ -123,7 +125,7 @@ const printers: Record<string, Printer> = {
       let printed = estreePrinters.estree.print(path, options, print, args);
 
       if (node.type === 'ImportDeclaration') {
-        if (!hasCommentsInSpecifiers(node)) {
+        if (!hasCommentsToPreserve(node)) {
           printed = removeLinesFromDoc(printed);
         }
       }
