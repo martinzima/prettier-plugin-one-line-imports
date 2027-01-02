@@ -43,6 +43,23 @@ describe("prettier-plugin-one-line-imports", () => {
     expect(result).toBe(input + "\n");
   });
 
+  it.each([
+    ["short", "import {a, b} from \"pkg\";"],
+    ["long", "import {createUser, updateUser, deleteUser, getUserById} from \"@/api/users\";"],
+    ["default and named", "import api, {createUser, updateUser, deleteUser} from \"@/api/users\";"],
+    ["type", "import type {CreateUser, UpdateUser, DeleteUser} from \"@/api/users\";"],
+  ])("respects bracketSpacing: false for %s imports (issue #7)", async (_name, expected) => {
+    const input = expected.replace("{", "{\n  ").replace("}", ",\n}");
+    const result = await prettier.format(input, {
+      parser: "typescript",
+      plugins: [plugin],
+      printWidth: 40,
+      bracketSpacing: false,
+    });
+
+    expect(result).toBe(expected + "\n");
+  });
+
   it("should handle default imports", async () => {
     const input = `import defaultExport,
 {

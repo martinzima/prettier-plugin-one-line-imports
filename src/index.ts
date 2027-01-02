@@ -21,7 +21,8 @@ try {
 }
 
 /**
- * Recursively replaces Line elements with a single space in Doc arrays
+ * Recursively replaces Line elements in Doc arrays with what they print when flat
+ * (nothing for soft lines, e.g. with bracketSpacing: false, otherwise a single space)
  * but preserves comments and their formatting
  */
 function removeLinesFromDoc(doc: Doc): Doc {
@@ -34,7 +35,7 @@ function removeLinesFromDoc(doc: Doc): Doc {
     return doc.map((item) => {
       if (typeof item === 'object' && item !== null && 'type' in item) {
         if (item.type === 'line') {
-          return ' ';
+          return item.soft ? '' : ' ';
         }
       }
       return removeLinesFromDoc(item);
